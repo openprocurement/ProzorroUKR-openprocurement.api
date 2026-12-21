@@ -100,7 +100,7 @@ Content-Type: application/json
         "qualified": true,
         "description": "Найвигідніша пропозиція",
         "complaintPeriod": {
-          "startDate": "2027-01-01T00:00:06+02:00",
+          "startDate": "2027-01-01T00:00:10+02:00",
           "endDate": "2027-01-12T00:00:00+02:00"
         }
       },
@@ -165,8 +165,8 @@ Content-Type: application/json
       },
       {
         "id": "6d2c6389af8846a695239fd13a689a8a",
-        "status": "cancelled",
-        "date": "2027-01-01T00:00:15+02:00",
+        "status": "active",
+        "date": "2027-01-01T00:00:10+02:00",
         "value": {
           "amount": 230000.0,
           "currency": "UAH",
@@ -205,10 +205,6 @@ Content-Type: application/json
           }
         ],
         "lotID": "c6f009c8f6714f2ba2240b359f1ef893",
-        "complaintPeriod": {
-          "startDate": "2027-01-01T00:00:10+02:00",
-          "endDate": "2027-01-01T00:00:15+02:00"
-        },
         "documents": [
           {
             "confidentiality": "public",
@@ -226,12 +222,14 @@ Content-Type: application/json
           }
         ],
         "qualified": true,
-        "description": "Найвигідніша пропозиція"
+        "description": "Найвигідніша пропозиція",
+        "complaintPeriod": {
+          "startDate": "2027-01-01T00:00:10+02:00",
+          "endDate": "2027-01-12T00:00:00+02:00"
+        }
       },
       {
-        "id": "138be5ad928e4e308ef6605aa25eec6f",
-        "status": "active",
-        "date": "2027-01-01T00:00:21+02:00",
+        "status": "pending",
         "value": {
           "amount": 235000.0,
           "currency": "UAH",
@@ -270,28 +268,8 @@ Content-Type: application/json
           }
         ],
         "lotID": "c6f009c8f6714f2ba2240b359f1ef893",
-        "documents": [
-          {
-            "confidentiality": "public",
-            "documentType": "notice",
-            "title": "sign.p7s",
-            "format": "application/pkcs7-signature",
-            "language": "uk",
-            "id": "6c73212ddd81464cb91c00786af7665d",
-            "datePublished": "2027-01-01T00:00:21+02:00",
-            "hash": "md5:00000000000000000000000000000000",
-            "url": "http://public-docs-sandbox.prozorro.gov.ua/get/3222da0e4d6a470ca05abbf681cda9a4?Signature=NsykMCZFLZ3KcZHw8Ys2H5cXJj7qtVXp5M%2BRCNDgkVfSkXJ19mqkHxJg%2BCeqPFq78WMFYPOCInRso%2BQ8olq5DQ%3D%3D&KeyID=a8968c46",
-            "documentOf": "tender",
-            "dateModified": "2027-01-01T00:00:21+02:00",
-            "author": "tender_owner"
-          }
-        ],
-        "qualified": true,
-        "description": "Найвигідніша з решти пропозицій",
-        "complaintPeriod": {
-          "startDate": "2027-01-01T00:00:21+02:00",
-          "endDate": "2027-01-12T00:00:00+02:00"
-        }
+        "id": "138be5ad928e4e308ef6605aa25eec6f",
+        "date": "2027-01-01T00:00:00+02:00"
       }
     ],
     "contracts": [
@@ -312,9 +290,9 @@ Content-Type: application/json
       },
       {
         "id": "88323dd2b21d4c46a552a75473bb7013",
-        "status": "cancelled",
+        "status": "active",
         "awardID": "6d2c6389af8846a695239fd13a689a8a",
-        "date": "2027-01-01T00:00:15+02:00",
+        "date": "2027-01-12T00:00:01+02:00",
         "contractID": "UA-2027-01-01-000003-a-a2",
         "title": "Лот №2",
         "description": "Опис Лот №2",
@@ -323,21 +301,6 @@ Content-Type: application/json
           "currency": "UAH",
           "valueAddedTaxIncluded": false,
           "amountNet": 230000.0
-        }
-      },
-      {
-        "id": "0ae05cedb81647ecb6dc964bc78e325e",
-        "status": "active",
-        "awardID": "138be5ad928e4e308ef6605aa25eec6f",
-        "date": "2027-01-12T00:00:01+02:00",
-        "contractID": "UA-2027-01-01-000003-a-a3",
-        "title": "Лот №2",
-        "description": "Опис Лот №2",
-        "value": {
-          "amount": 235000.0,
-          "currency": "UAH",
-          "valueAddedTaxIncluded": false,
-          "amountNet": 235000.0
         }
       }
     ],

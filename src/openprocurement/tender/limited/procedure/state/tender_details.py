@@ -42,6 +42,9 @@ from openprocurement.tender.limited.procedure.serializers.cause import (
     enrich_cause_details,
     get_cause_details_reference,
 )
+from openprocurement.tender.limited.procedure.state.award import (
+    NegotiatedWithoutPriorNoticeAwardState,
+)
 
 
 class LimitedCauseDetailsMixin(BaseState):
@@ -308,6 +311,19 @@ class NegotiatedWithoutPriorNoticeTenderDetailsState(TenderDetailsState):
                     self.request,
                     f"Can't update tender to active.awarded status: lot {lot['id']} has no active award",
                 )
+
+    def status_up(self, before, after, data):
+        super().status_up(before, after, data)
+        if before == "draft" and after == "active.awarded":
+            self.set_awards_complaint_period(data)
+
+    def set_awards_complaint_period(self, tender):
+        complaint_period = NegotiatedWithoutPriorNoticeAwardState.calculate_award_complaint_period(tender)
+        if not complaint_period:
+            return
+        for award in tender.get("awards", []):
+            if award["status"] in ("active", "unsuccessful"):
+                award["complaintPeriod"] = dict(complaint_period)
 
     def set_cause_details(self, after, before=None):
         cause_details = after.get("causeDetails")

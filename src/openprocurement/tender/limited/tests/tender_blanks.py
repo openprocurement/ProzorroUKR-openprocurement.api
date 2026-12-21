@@ -2551,6 +2551,3 @@ def patch_tender_with_active_award(self):
         self.tender_url(), {"data": {"status": "active.awarded", "title": "new title"}}, status=403
     )
     self.assertEqual(response.json["errors"][0]["description"], error)
-
-    self.patch_award(winner["id"], {"status": "cancelled"})
-    self.app.patch_json(self.tender_url(), {"data": {"title": "new title"}})

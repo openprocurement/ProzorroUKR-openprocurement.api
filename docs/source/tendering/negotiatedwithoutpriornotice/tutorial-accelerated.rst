@@ -72,12 +72,13 @@
 .. http:example:: http/accelerated/award-add-notice-document.http
    :code:
 
-Замовник визначає переможця. Період оскарження ``complaintPeriod`` для скороченої процедури - 5 календарних днів:
+Замовник визначає переможця:
 
 .. http:example:: http/accelerated/confirm-winner.http
    :code:
 
-Замовник оприлюднює закупівлю:
+Замовник оприлюднює закупівлю. Для переможця розпочинається період оскарження ``complaintPeriod``, для
+скороченої процедури - 5 календарних днів:
 
 .. http:example:: http/accelerated/tender-activate.http
    :code:

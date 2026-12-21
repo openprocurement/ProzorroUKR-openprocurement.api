@@ -173,3 +173,4 @@ class NegotiatedWithoutPriorNoticeAwardState(AwardStateMixin, TenderState):
     award_next_award_on_status_change = False
     award_cancel_lot_awards_on_satisfied_complaint = False
     award_sign_after_tender_modified = True
+    award_complaint_period_on_award_activation = False

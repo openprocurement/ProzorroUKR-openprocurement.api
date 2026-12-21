@@ -277,23 +277,11 @@ class TenderNegotiatedWithoutPriorNoticeStandardResourceTest(TenderNegotiatedWit
             )
 
         with open(STANDARD_TARGET_DIR + "award-cancel-winner.http", "w") as self.app.file_obj:
-            response = self.app.patch_json(
+            self.app.patch_json(
                 f"/tenders/{self.tender_id}/awards/{awards['lot-2-winner']}?acc_token={owner_token}",
                 {"data": {"status": "cancelled"}},
+                status=422,
             )
-            self.assertEqual(response.status, "200 OK")
-
-        with open(STANDARD_TARGET_DIR + "contracts-after-cancel.http", "w") as self.app.file_obj:
-            self.app.get(f"/tenders/{self.tender_id}/contracts")
-
-        self.tick()
-        self.add_sign_doc(self.tender_id, owner_token, docs_url=f"/awards/{awards['lot-2-other']}/documents")
-        with open(STANDARD_TARGET_DIR + "confirm-new-winner.http", "w") as self.app.file_obj:
-            response = self.app.patch_json(
-                f"/tenders/{self.tender_id}/awards/{awards['lot-2-other']}?acc_token={owner_token}",
-                {"data": {**winner_data, "description": "Найвигідніша з решти пропозицій"}},
-            )
-            self.assertEqual(response.status, "200 OK")
 
         self.end_awards_complaint_periods()
         for contract in self.app.get(f"/tenders/{self.tender_id}/contracts").json["data"]:

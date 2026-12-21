@@ -93,6 +93,8 @@ class AwardStateMixin(RejectionReasonsMixin, AwardRequirementResponsesRulesMixin
     award_stand_still_working_days: bool = False
     # complaintPeriod is set on the unsuccessful status (negotiation: only active awards get a complaint period)
     award_complaint_period_on_unsuccessful: bool = True
+    # complaintPeriod starts on the award activation (negotiatedWithoutPriorNotice: on the tender publication)
+    award_complaint_period_on_award_activation: bool = True
     # openuadefense: tenders created in NEW_DEFENSE_COMPLAINTS_FROM..TO use the new complaints rules (complaintPeriod handling)
     award_new_defense_complaints_rules: bool = False
     # pending -> considered, allowed after the tender is published (not used by any procedure yet)
@@ -573,19 +575,27 @@ class AwardStateMixin(RejectionReasonsMixin, AwardRequirementResponsesRulesMixin
     # --- complaint period helpers ---
 
     def set_award_complaint_period(self, award):
-        tender = get_tender()
+        if not self.award_complaint_period_on_award_activation:
+            return
+        complaint_period = self.calculate_award_complaint_period(get_tender())
+        if complaint_period:
+            award["complaintPeriod"] = complaint_period
+
+    @classmethod
+    def calculate_award_complaint_period(cls, tender):
         award_complain_duration = tender["config"]["awardComplainDuration"]
-        if award_complain_duration > 0:
-            award["complaintPeriod"] = {
-                "startDate": get_request_now().isoformat(),
-                "endDate": calculate_tender_full_date(
-                    get_request_now(),
-                    timedelta(days=award_complain_duration),
-                    tender=tender,
-                    working_days=self.award_stand_still_working_days,
-                    calendar=self.calendar,
-                ).isoformat(),
-            }
+        if award_complain_duration <= 0:
+            return None
+        return {
+            "startDate": get_request_now().isoformat(),
+            "endDate": calculate_tender_full_date(
+                get_request_now(),
+                timedelta(days=award_complain_duration),
+                tender=tender,
+                working_days=cls.award_stand_still_working_days,
+                calendar=cls.calendar,
+            ).isoformat(),
+        }
 
     def end_award_complaint_period(self, award):
         now = get_request_now().isoformat()
