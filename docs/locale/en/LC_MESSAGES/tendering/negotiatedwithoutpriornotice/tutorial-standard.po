@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: openprocurement.api 2.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:27+0200\n"
+"POT-Creation-Date: 2026-12-16 21:36+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -220,11 +220,11 @@ msgstr "Now the winner can't be chosen with this signature:"
 msgid "Аварду дозволений лише один файл підпису, тому повторний підпис завантажується новою версією документа:"
 msgstr "An award can have only one signature file, so the new signature is uploaded as a new version of the document:"
 
-msgid "Замовник визначає переможця лоту №1. Для переможця розпочався період оскарження ``complaintPeriod`` (10 календарних днів) та створено договір:"
-msgstr "The procuring entity chooses the winner of lot #1. The winner's ``complaintPeriod`` (10 calendar days) has started and the contract is created:"
+msgid "Замовник визначає переможця лоту №1, створено договір. Період оскарження рішення ``complaintPeriod`` розпочнеться з оприлюдненням закупівлі:"
+msgstr "The procuring entity chooses the winner of lot #1, the contract is created. The ``complaintPeriod`` of the decision starts with the tender publication:"
 
-msgid "Після визначення переможця змінювати закупівлю, її лоти та критерії не можна (поки рішення про переможця не скасоване):"
-msgstr "After the winner is chosen, the tender, its lots and criteria can't be changed (until the winner decision is cancelled):"
+msgid "Після визначення переможця змінювати закупівлю, її лоти та критерії не можна:"
+msgstr "After the winner is chosen, the tender, its lots and criteria can't be changed:"
 
 msgid "Закупівлю не можна оприлюднити, поки не визначені переможці всіх лотів:"
 msgstr "The tender can't be published until the winners of all lots are chosen:"
@@ -235,8 +235,8 @@ msgstr "Let's choose the winner of lot #2:"
 msgid "Оприлюднення закупівлі"
 msgstr "Tender publication"
 
-msgid "Закупівля оприлюднюється замовником. Файл підпису до закупівлі не потрібен, ``noticePublicationDate`` - дата оприлюднення:"
-msgstr "The tender is published by the procuring entity. A signature file of the tender is not required, ``noticePublicationDate`` is the publication date:"
+msgid "Закупівля оприлюднюється замовником. Файл підпису до закупівлі не потрібен, ``noticePublicationDate`` - дата оприлюднення. Для переможців розпочинається період оскарження ``complaintPeriod`` (10 календарних днів):"
+msgstr "The tender is published by the procuring entity. A signature file of the tender is not required, ``noticePublicationDate`` is the publication date. The winners' ``complaintPeriod`` (10 calendar days) starts:"
 
 msgid "Подивимось, що показує список закупівель. Вид процедури доступний у списку через ``opt_fields=procedure``:"
 msgstr "Let's see what the listing of tenders reveals us. The procedure kind is available in the listing via ``opt_fields=procedure``:"
@@ -256,14 +256,8 @@ msgstr "On publication the tender is validated according to the general rules: i
 msgid "Скасування рішення про переможця"
 msgstr "Cancelling the winner decision"
 
-msgid "Рішення про переможця можна скасувати:"
-msgstr "The winner decision can be cancelled:"
-
-msgid "Разом з ним скасовується договір:"
-msgstr "The contract is cancelled together with it:"
-
-msgid "Після цього переможцем лоту можна визначити іншого учасника:"
-msgstr "After that another participant can be chosen as the lot winner:"
+msgid "Рішення про переможця скасувати не можна (авард може бути лише у статусі ``pending`` або ``active``). У разі потреби замовник скасовує закупівлю (лот):"
+msgstr "The winner decision can't be cancelled (an award can be only in the ``pending`` or ``active`` status). If needed, the procuring entity cancels the tender (lot):"
 
 msgid "Налаштування угоди"
 msgstr "Setting Contract"

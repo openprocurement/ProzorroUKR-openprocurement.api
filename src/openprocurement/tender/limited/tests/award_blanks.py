@@ -3894,22 +3894,26 @@ def awards_flow(self):
         "Document with type 'notice' and format pkcs7-signature is required",
     )
 
-    self.activate_award(winner["id"])
+    # the decision made in draft can be complained after the tender publication only
+    response = self.activate_award(winner["id"])
+    self.assertNotIn("complaintPeriod", response.json["data"])
     response = self.activate_award(other["id"], status=422)
     self.assertEqual(
         response.json["errors"][0]["description"],
         "Can't activate award as tender already has active award for this lot",
     )
-    self.publish()
-    tender = self.get_tender()
+    tender = self.publish().json["data"]
     self.assertEqual(len(tender["contracts"]), 1)
     self.assertEqual(tender["contracts"][0]["awardID"], winner["id"])
-    self.assertIn("complaintPeriod", tender["awards"][0])
+    self.assertEqual(tender["awards"][0]["complaintPeriod"]["startDate"], tender["date"])
+    self.assertNotIn("complaintPeriod", tender["awards"][1])
 
-    response = self.patch_award(other["id"], {"status": "considered", "description": "too expensive"}, status=403)
-    self.assertEqual(response.json["errors"][0]["description"], "Can't update award in current (pending) status")
-    response = self.patch_award(other["id"], {"status": "unsuccessful", "qualified": False}, status=422)
-    self.assertEqual(response.json["errors"][0]["name"], "status")
+    for status in ("considered", "unsuccessful", "cancelled"):
+        response = self.patch_award(other["id"], {"status": status}, status=422)
+        self.assertEqual(
+            response.json["errors"],
+            [{"location": "body", "name": "status", "description": ["Value must be one of ['pending', 'active']."]}],
+        )
 
     response = self.app.post_json(
         f"/tenders/{self.tender_id}/awards/{winner['id']}/complaints",
@@ -3919,22 +3923,19 @@ def awards_flow(self):
 
 
 def cancel_winner(self):
+    """the winner decision can't be cancelled, the tender (lot) cancellation is used instead"""
     winner = self.create_award()
-    other = self.create_award(supplier=test_other_supplier)
-    self.publish(winner["id"])
-
-    response = self.patch_award(winner["id"], {"status": "cancelled"})
-    self.assertEqual(response.json["data"]["status"], "cancelled")
-
-    tender = self.get_tender()
-    self.assertEqual(tender["status"], "active.awarded")
-    self.assertEqual([a["status"] for a in tender["awards"]], ["cancelled", "pending"])
-    self.assertEqual(tender["contracts"][0]["status"], "cancelled")
-
-    self.activate_award(other["id"])
-    tender = self.get_tender()
-    self.assertEqual(len(tender["contracts"]), 2)
-    self.assertEqual(tender["contracts"][1]["awardID"], other["id"])
+    self.create_award(supplier=test_other_supplier)
+    response = self.activate_award(winner["id"])
+    for _ in range(2):
+        response = self.patch_award(winner["id"], {"status": "cancelled"}, status=422)
+        self.assertEqual(
+            response.json["errors"],
+            [{"location": "body", "name": "status", "description": ["Value must be one of ['pending', 'active']."]}],
+        )
+        if self.get_tender()["status"] == "draft":
+            self.publish()
+    self.assertEqual(self.get_tender()["contracts"][0]["status"], "pending")
 
 
 def award_milestones_not_allowed(self):
@@ -4060,9 +4061,6 @@ def delete_award(self):
     self.activate_award(other["id"])
     response = self.app.delete(self.tender_url(f"/awards/{other['id']}"), status=403)
     self.assertEqual(response.json["errors"][0]["description"], "Can't delete award in current (active) status")
-    self.patch_award(other["id"], {"status": "cancelled"})
-    response = self.app.delete(self.tender_url(f"/awards/{other['id']}"), status=403)
-    self.assertEqual(response.json["errors"][0]["description"], "Can't delete award in current (cancelled) status")
 
 
 def delete_award_after_publication(self):

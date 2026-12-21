@@ -65,14 +65,14 @@ class NegotiatedWithoutPriorNoticePostAward(PostAward):
 
 
 class NegotiatedWithoutPriorNoticePatchAward(PatchAward):
-    status: Literal["pending", "active", "considered", "cancelled"] | None = None
+    status: Literal["pending", "active"] | None = None
     suppliers: list[Supplier] | None = Field(None, min_length=1, max_length=1)
     value: NegotiatedWithoutPriorNoticeAwardValue | None = None
     lotID: MD5 | None = None
 
 
 class NegotiatedWithoutPriorNoticeAward(Award):
-    status: Literal["pending", "active", "considered", "cancelled"]
+    status: Literal["pending", "active"]
     bid_id: MD5 | None = None
     value: NegotiatedWithoutPriorNoticeAwardValue
     weightedValue: NegotiatedWithoutPriorNoticeAwardValue | None = None

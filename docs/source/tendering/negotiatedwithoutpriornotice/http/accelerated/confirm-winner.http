@@ -75,11 +75,7 @@ Content-Type: application/json
       }
     ],
     "qualified": true,
-    "description": "Найвигідніша пропозиція",
-    "complaintPeriod": {
-      "startDate": "2027-01-01T00:00:01+02:00",
-      "endDate": "2027-01-07T00:00:00+02:00"
-    }
+    "description": "Найвигідніша пропозиція"
   }
 }
 
