@@ -74,6 +74,21 @@ class MigrationFailed(Exception):
     pass
 
 
+class DocumentChanged(Exception):
+    """The update didn't match the document: it changed after it was read (its _rev differs)"""
+
+
+def get_matched_count(write_result, expected: int) -> int:
+    """
+    The number of the documents the write matched
+    (the readonly mode and the mocked collections don't report it: the expected number)
+    """
+    matched_count = getattr(write_result, "matched_count", None)
+    if isinstance(matched_count, int):
+        return matched_count
+    return expected
+
+
 class BaseMigration:
     """Base class for database migrations"""
 
@@ -400,6 +415,7 @@ class PymongoCollectionMigration(CollectionMigration):
         result = MigrationResult()
 
         update_operations = []
+        update_docs = []
         try:
             for doc in bulk:
                 update_operation = None
@@ -419,18 +435,30 @@ class PymongoCollectionMigration(CollectionMigration):
                     continue
 
                 update_operations.append(update_operation)
+                update_docs.append(doc)
 
             if not update_operations:
                 return result
 
-            self.collection.bulk_write(update_operations)
-            result.updated = len(update_operations)
+            bulk_result = self.collection.bulk_write(update_operations)
         except (OperationFailure, BulkWriteError) as e:
             logger.exception(
                 f"Bulk operation failed, switching to one-by-one processing. {type(e).__name__}: {str(e)}",
                 exc_info=e,
             )
             return self.process_one_by_one(bulk, context=context)
+
+        matched_count = get_matched_count(bulk_result, len(update_operations))
+        result.updated = matched_count
+        if matched_count < len(update_operations):
+            # the documents changed after they were read (the filter by _rev didn't match them):
+            # they are read and processed again one by one
+            # (the updated documents are skipped: the migration finds nothing to change in them)
+            logger.warning(
+                f"Bulk operation updated {matched_count} of {len(update_operations)} documents "
+                f"(the others changed after they were read), processing them one by one"
+            )
+            result += self.process_one_by_one(update_docs, context=context)
         return result
 
     def process_one_by_one(self, bulk: list[dict], context: dict = None) -> MigrationResult:
@@ -476,11 +504,14 @@ class PymongoCollectionMigration(CollectionMigration):
 
                 try:
                     # Update document with latest changes
-                    self.collection.update_one({"_id": doc_id, "_rev": doc["_rev"]}, pipeline)
+                    update_result = self.collection.update_one({"_id": doc_id, "_rev": doc["_rev"]}, pipeline)
+                    if not get_matched_count(update_result, 1):
+                        # the document changed after it was read (the filter by _rev didn't match it)
+                        raise DocumentChanged(f"Document {doc_id} changed after it was read (_rev {doc['_rev']})")
                     result.updated += 1
                     success = True
                     break
-                except OperationFailure as e:
+                except (OperationFailure, DocumentChanged) as e:
                     if attempt == max_retries - 1:
                         logger.exception(
                             f"Failed to update document {doc_id} after {max_retries} attempts. {type(e).__name__}: {str(e)}",

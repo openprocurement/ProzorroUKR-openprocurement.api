@@ -12,6 +12,10 @@ test_0032_migrate_bids_initial_value = create_collection_migration_test(
     "openprocurement.tender.core.migrations.0032_migrate_bids_initial_value.Migration"
 )
 
+test_0033_fix_bids_revisions = create_collection_migration_test(
+    "openprocurement.tender.core.migrations.0033_fix_bids_revisions.Migration"
+)
+
 test_0034_migrate_contract_template_name = create_collection_migration_test(
     "openprocurement.tender.core.migrations.0034_migrate_contract_template_name.Migration"
 )

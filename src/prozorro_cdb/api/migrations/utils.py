@@ -73,9 +73,13 @@ class AsyncCollectionMigration(CollectionMigration):
             try:
                 async with atomic_transaction_async() as session:
                     result = await self.collection.bulk_write(batch, session=session)
-                    if result.modified_count != len(batch):
-                        logger.error(f"Unexpected modified_count: {result.modified_count}; expected {len(batch)}")
-                    return result.modified_count
+                    if result.matched_count != len(batch):
+                        # the documents changed after they were read (the filter by _rev didn't match them)
+                        logger.error(
+                            f"Bulk operation updated {result.matched_count} of {len(batch)} documents "
+                            f"(the others changed after they were read)"
+                        )
+                    return result.matched_count
             finally:
                 reset_db_session_async(token)
 
@@ -115,13 +119,17 @@ class AsyncCollectionMigration(CollectionMigration):
                 bulk.append(update_operation)
 
             if bulk and len(bulk) % self.args.b == 0:
-                result.updated += await self.bulk_update(bulk)
+                updated = await self.bulk_update(bulk)
+                result.updated += updated
+                result.failed += len(bulk) - updated
                 bulk = []
                 if result.processed % self.log_every == 0:
                     self.log_result(result)
 
         if bulk:
-            result.updated += await self.bulk_update(bulk)
+            updated = await self.bulk_update(bulk)
+            result.updated += updated
+            result.failed += len(bulk) - updated
 
         return result
 

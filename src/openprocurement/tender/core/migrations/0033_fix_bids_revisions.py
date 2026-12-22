@@ -1,8 +1,10 @@
 import logging
 from copy import deepcopy
+from unittest.mock import ANY
 
 from jsonpatch import JsonPatchConflict, apply_patch
 from jsonpointer import JsonPointerException
+from pymongo import UpdateOne
 
 from openprocurement.api.migrations.base import PymongoCollectionMigration, migrate_collection
 
@@ -84,17 +86,39 @@ class Migration(PymongoCollectionMigration):
         if not revisions_fixes:
             return
 
+        found_revs = set()
         for revision in doc["revisions"]:
-            for broken, fixed in revisions_fixes.get(revision.get("rev"), []):
-                for i, change in enumerate(revision.get("changes", [])):
-                    if (
-                        change["op"] == broken["op"]
-                        and change["path"] == broken["path"]
-                        and isinstance(change.get("value"), dict)
-                        and change["value"].get("id") == broken["id"]
-                    ):
-                        revision["changes"][i] = deepcopy(fixed)
-                        break
+            rev = revision.get("rev")
+            if rev not in revisions_fixes:
+                continue
+            found_revs.add(rev)
+            changes = revision.get("changes", [])
+            for broken, fixed in revisions_fixes[rev]:
+                index = next((i for i, change in enumerate(changes) if self.is_broken_change(change, broken)), None)
+                if index is not None:
+                    changes[index] = deepcopy(fixed)
+                    logger.info(
+                        f"Fixed revision {rev} of tender {doc['_id']}: "
+                        f"{broken['op']} {broken['path']} ({broken['id']}) -> {fixed['op']} {fixed['path']}"
+                    )
+                elif fixed not in changes:
+                    # (neither broken nor fixed: the revision differs from the expected one)
+                    logger.warning(
+                        f"Broken change {broken['op']} {broken['path']} ({broken['id']}) "
+                        f"not found in revision {rev} of tender {doc['_id']}"
+                    )
+
+        for rev in revisions_fixes.keys() - found_revs:
+            logger.warning(f"Revision {rev} of tender {doc['_id']} not found")
+
+    @staticmethod
+    def is_broken_change(change, broken):
+        return (
+            change["op"] == broken["op"]
+            and change["path"] == broken["path"]
+            and isinstance(change.get("value"), dict)
+            and change["value"].get("id") == broken["id"]
+        )
 
     def fix_bids_revisions(self, doc):
         if "bids" not in doc:
@@ -217,6 +241,124 @@ class Migration(PymongoCollectionMigration):
                 }
             },
         ]
+
+    def run_test(self):
+        broken_tender = get_test_broken_revision_tender()
+        lists_tender = get_test_empty_lists_tender()
+
+        mock_collection = self.run_test_data([broken_tender, lists_tender])
+
+        mock_collection.bulk_write.assert_called_once_with(
+            [
+                UpdateOne(
+                    {"_id": tender["_id"], "_rev": tender["_rev"]},
+                    [
+                        {"$set": {"revisions": ANY}},
+                        {"$set": {"_rev": ANY}},
+                    ],
+                )
+                for tender in (broken_tender, lists_tender)
+            ]
+        )
+        operations = mock_collection.bulk_write.mock_calls[0].args[0]
+
+        # the broken revision: the draft bids 22 and 24 instead of the copies of the active bids 19 and 21
+        revisions = operations[0]._doc[0]["$set"]["revisions"]
+        assert revisions[:-1] == broken_tender["revisions"][:-1]
+        bid_changes = [
+            (change["op"], change["path"], change["value"]["id"], change["value"]["status"])
+            for change in revisions[-1]["changes"]
+            if change["path"].startswith("/bids")
+        ]
+        assert bid_changes == [
+            ("add", "/bids/10", get_test_draft_bid_id(10), "draft"),
+            ("add", "/bids/11", get_test_draft_bid_id(11), "draft"),
+            ("add", "/bids/13", get_test_draft_bid_id(13), "draft"),
+            ("add", "/bids/20", get_test_draft_bid_id(20), "draft"),
+            ("add", "/bids/22", "a085b3ccdf425f59af2e59c5dac4ff3d", "draft"),
+            ("add", "/bids/24", "90938bbf54d5587f86d66cea2a20dbd7", "draft"),
+        ], bid_changes
+
+        # the empty lists: the list is created by the revision, the removal of the missing list is dropped
+        revisions = operations[1]._doc[0]["$set"]["revisions"]
+        assert revisions[:-2] == lists_tender["revisions"][:-2]
+        assert revisions[-2]["changes"] == [
+            {"op": "add", "path": "/bids/0/documents", "value": [{"id": "d" * 32, "title": "doc"}]},
+        ], revisions[-2]["changes"]
+        assert revisions[-1]["changes"] == [], revisions[-1]["changes"]
+
+
+def get_test_draft_bid_id(index):
+    return f"{index:032x}"
+
+
+def get_test_active_bid(index, bid_id=None, documents=0):
+    bid = {"id": bid_id or f"{index + 100:032x}", "status": "active"}
+    if documents:
+        bid["documents"] = [{"id": f"{index + 100:028x}{i:04}"} for i in range(documents)]
+    return bid
+
+
+def get_test_broken_revision_tender():
+    """
+    The tender of BROKEN_REVISIONS_FIXES in short: the bids and the revisions the fix and the rewind need
+    (the revisions are the reverse patches: they bring the tender back to the previous state)
+    """
+    # the active bids after the chronograph removed the draft bids 10, 11, 13, 20, 22, 24
+    bids = [get_test_active_bid(i) for i in range(20)]
+    bids[16] = get_test_active_bid(16, bid_id="e072fd8297754a359876855e3ecf8029")
+    bids[17] = get_test_active_bid(17, bid_id="5cd2988f884444b88e1e13972d6fafef")
+    # the bid 23 (before the chronograph) with the documents the revision 1793 removes
+    bids[18] = get_test_active_bid(18, documents=7)
+    return {
+        "_id": "5d1288c9342f4e2b9e8c45413387a679",
+        "_rev": "1795-0123456789abcdef0123456789abcdef",
+        "status": "active.auction",
+        "bids": bids,
+        "revisions": [
+            # leaving the draft: the rewind stops here
+            {"rev": "1-0", "changes": [{"op": "replace", "path": "/status", "value": "draft"}]},
+            # the bids 0-23 (the bid 24 and 25 are created later)
+            {"rev": "2-0", "changes": [{"op": "remove", "path": "/bids"}]},
+            {"rev": "3-0", "changes": [{"op": "remove", "path": "/bids/24"}]},
+            {"rev": "4-0", "changes": [{"op": "remove", "path": "/bids/25"}]},
+            {"rev": "1793-0", "changes": [{"op": "remove", "path": "/bids/23/documents/6"}]},
+            {
+                "rev": "1794-7de4cad34cfa27f8ce3601a2a3d65b69",
+                "changes": [
+                    {"op": "replace", "path": "/status", "value": "active.tendering"},
+                    {"op": "add", "path": "/bids/10", "value": {"id": get_test_draft_bid_id(10), "status": "draft"}},
+                    {"op": "add", "path": "/bids/11", "value": {"id": get_test_draft_bid_id(11), "status": "draft"}},
+                    {"op": "add", "path": "/bids/13", "value": {"id": get_test_draft_bid_id(13), "status": "draft"}},
+                    {"op": "add", "path": "/bids/20", "value": {"id": get_test_draft_bid_id(20), "status": "draft"}},
+                    # (jsonpatch < 1.13: the copies of the active bids instead of the draft bids 22 and 24)
+                    {"op": "add", "path": "/bids/19", "value": deepcopy(bids[16])},
+                    {"op": "add", "path": "/bids/21", "value": deepcopy(bids[17])},
+                ],
+            },
+        ],
+    }
+
+
+def get_test_empty_lists_tender():
+    return {
+        "_id": "ffffffffffffffffffffffffffffffff",
+        "_rev": "5-0123456789abcdef0123456789abcdef",
+        "status": "active.tendering",
+        # the bid without the documents and the lotValues (the empty lists are removed)
+        "bids": [{"id": get_test_draft_bid_id(1), "status": "active"}],
+        "revisions": [
+            {"rev": "1-0", "changes": [{"op": "replace", "path": "/status", "value": "draft"}]},
+            {"rev": "2-0", "changes": [{"op": "remove", "path": "/bids"}]},
+            # the removal of the documents: the revision adds the 0th element to the missing list
+            {
+                "rev": "3-0",
+                "changes": [{"op": "add", "path": "/bids/0/documents/0", "value": {"id": "d" * 32, "title": "doc"}}],
+            },
+            # the empty lotValues: the revision removes the missing list
+            {"rev": "4-0", "changes": [{"op": "remove", "path": "/bids/0/lotValues"}]},
+        ],
+    }
 
 
 if __name__ == "__main__":

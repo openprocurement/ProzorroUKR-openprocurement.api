@@ -2,6 +2,7 @@ import math
 from argparse import Namespace
 from copy import deepcopy
 from importlib import import_module
+from unittest.mock import patch
 
 import pytest
 from pymongo.errors import BulkWriteError
@@ -291,6 +292,127 @@ def test_migration_multiple_bulk_write_fail(migration_app):
         assert tenders[i]["title_en"] == tenders_before[i]["title_en"]
         assert tenders[i]["dateModified"] == tenders_before[i]["dateModified"]
         assert tenders[i]["public_modified"] == tenders_before[i]["public_modified"]
+
+    # Restore original bulk_write
+    collection.bulk_write = original_bulk_write
+
+
+def test_migration_bulk_write_changed_document(migration_app):
+    collection = unwrap_app(migration_app).registry.mongodb.tenders.collection
+
+    # Get not migrated data
+    tenders_before = list(collection.find())
+    changed_id = tenders_before[0]["_id"]
+
+    # Mock update_one to track calls
+    original_update_one = collection.update_one
+    update_one_calls = []
+
+    # Mock bulk_write: the first document changes after the migration read it (its _rev differs)
+    original_bulk_write = collection.bulk_write
+    bulk_write_calls = []
+
+    def mock_bulk_write(*args, **kwargs):
+        bulk_write_calls.append((args, kwargs))
+        original_update_one({"_id": changed_id}, {"$set": {"_rev": "100-changed", "title_en": "changed"}})
+        return original_bulk_write(*args, **kwargs)
+
+    collection.bulk_write = mock_bulk_write
+
+    def mock_update_one(*args, **kwargs):
+        update_one_calls.append((args, kwargs))
+        return original_update_one(*args, **kwargs)
+
+    # Create migration
+    migration = TestMigration(get_settings(migration_app), default_test_args)
+    migration.bulk_max_size = len(tenders_before)
+    migration.get_collection = lambda: collection
+    results = []
+    migration.log_result = lambda result, action="Processing": results.append(result)
+
+    # Run migration (update_one is mocked after the change of the document in bulk_write)
+    with patch.object(collection, "update_one", side_effect=mock_update_one):
+        migration.run()
+
+    # Verify the changed document was processed again one by one: the others are skipped (nothing to change)
+    assert len(bulk_write_calls) == 1
+    assert [call[0][0] for call in update_one_calls] == [{"_id": changed_id, "_rev": "100-changed"}]
+
+    # Verify the counts: all the documents are updated (the changed one by update_one)
+    assert results[-1].updated == len(tenders_before)
+    assert results[-1].failed == 0
+
+    # Get migrated data
+    tenders = list(collection.find())
+
+    # Verify migration results: the change of the document is kept
+    for i in range(len(tenders)):
+        assert tenders[i]["_id"] == tenders_before[i]["_id"]
+        assert tenders[i]["title"] == "test"
+        if tenders[i]["_id"] == changed_id:
+            assert tenders[i]["_rev"].startswith("101-")
+            assert tenders[i]["title_en"] == "changed"
+        else:
+            assert tenders[i]["_rev"] != tenders_before[i]["_rev"]
+            assert tenders[i]["title_en"] == tenders_before[i]["title_en"]
+
+    # Restore original bulk_write
+    collection.bulk_write = original_bulk_write
+
+
+def test_migration_update_one_changed_document(migration_app):
+    collection = unwrap_app(migration_app).registry.mongodb.tenders.collection
+
+    # Get not migrated data
+    tenders_before = list(collection.find())
+    changed_id = tenders_before[0]["_id"]
+
+    # Mock bulk_write to fail: the documents are processed one by one
+    original_bulk_write = collection.bulk_write
+
+    def mock_bulk_write(*args, **kwargs):
+        raise BulkWriteError(results={"n": 0, "nModified": 0, "ok": 0, "writeErrors": [{"code": 11000}]})
+
+    collection.bulk_write = mock_bulk_write
+
+    # Mock update_one: the first document changes after the migration read it (its _rev differs)
+    original_update_one = collection.update_one
+    update_one_calls = []
+
+    def mock_update_one(*args, **kwargs):
+        update_one_calls.append((args, kwargs))
+        if len(update_one_calls) == 1:
+            original_update_one({"_id": changed_id}, {"$set": {"_rev": "100-changed"}})
+        return original_update_one(*args, **kwargs)
+
+    # Create migration
+    migration = TestMigration(get_settings(migration_app), default_test_args)
+    migration.bulk_max_size = len(tenders_before)
+    migration.get_collection = lambda: collection
+    results = []
+    migration.log_result = lambda result, action="Processing": results.append(result)
+
+    # Run migration (without the delay of the retry)
+    with (
+        patch.object(collection, "update_one", side_effect=mock_update_one),
+        patch("openprocurement.api.migrations.base.time.sleep"),
+    ):
+        migration.run()
+
+    # Verify the changed document was read and updated again
+    assert len(update_one_calls) == len(tenders_before) + 1
+    assert update_one_calls[1][0][0] == {"_id": changed_id, "_rev": "100-changed"}
+
+    # Verify the counts: all the documents are updated
+    assert results[-1].updated == len(tenders_before)
+    assert results[-1].failed == 0
+
+    # Get migrated data
+    tenders = list(collection.find())
+
+    # Verify migration results
+    for tender in tenders:
+        assert tender["title"] == "test"
 
     # Restore original bulk_write
     collection.bulk_write = original_bulk_write
