@@ -238,3 +238,34 @@
 
 .. http:example:: tutorial/patch-plan-budget-breakdown-classifications-local.http
    :code:
+
+.. _plan-kind-details:
+
+Назви типу замовника (kindDetails)
+----------------------------------
+
+Поруч з полем ``kind`` в об'єктах ``procuringEntity`` та ``buyers`` плану вказується поле :ref:`KindDetails` з назвами типу замовника з довідника `organizations/kind.json <https://github.com/ProzorroUKR/standards/blob/master/organizations/kind.json>`_.
+
+Поле ``kindDetails`` обов'язкове для планів, створених після дати, вказаної в константі ``KIND_DETAILS_REQUIRED_FROM``. Для планів, створених раніше, ``kindDetails`` не вимагається, в тому числі при їх редагуванні.
+
+Якщо ``kindDetails`` не вказано, ми побачимо помилку:
+
+.. http:example:: tutorial/plan-post-kind-details-required.http
+   :code:
+
+Значення ``title`` та ``title_en`` мають збігатися зі значеннями довідника для вказаного ``kind``:
+
+.. http:example:: tutorial/plan-post-kind-details-invalid.http
+   :code:
+
+``kindDetails`` обов'язкове також для кожного замовника в ``buyers``:
+
+.. http:example:: tutorial/plan-post-buyers-kind-details-required.http
+   :code:
+
+Успішне створення плану з ``kindDetails``:
+
+.. http:example:: tutorial/plan-post-kind-details.http
+   :code:
+
+При зміні ``kind`` необхідно змінити і ``kindDetails``.

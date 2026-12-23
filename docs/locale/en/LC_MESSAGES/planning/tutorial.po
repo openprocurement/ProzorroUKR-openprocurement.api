@@ -209,6 +209,30 @@ msgstr "Let's add address, KATOTTG is required for `local` budget:"
 msgid "Тепер додамо `classification` разом з `address` для місцевого бюджету:"
 msgstr "Successful adding `classification` and `address` for `local` budget breakdown:"
 
+msgid "Назви типу замовника (kindDetails)"
+msgstr "Procuring entity type titles (kindDetails)"
+
+msgid "Поруч з полем ``kind`` в об'єктах ``procuringEntity`` та ``buyers`` плану вказується поле :ref:`KindDetails` з назвами типу замовника з довідника `organizations/kind.json <https://github.com/ProzorroUKR/standards/blob/master/organizations/kind.json>`_."
+msgstr "Next to the ``kind`` field of the plan ``procuringEntity`` and ``buyers`` objects the :ref:`KindDetails` field is set with the procuring entity type titles from the `organizations/kind.json <https://github.com/ProzorroUKR/standards/blob/master/organizations/kind.json>`_ dictionary."
+
+msgid "Поле ``kindDetails`` обов'язкове для планів, створених після дати, вказаної в константі ``KIND_DETAILS_REQUIRED_FROM``. Для планів, створених раніше, ``kindDetails`` не вимагається, в тому числі при їх редагуванні."
+msgstr "The ``kindDetails`` field is required for the plans created after the date set in the ``KIND_DETAILS_REQUIRED_FROM`` constant. It isn't required for the plans created before, including their updates."
+
+msgid "Якщо ``kindDetails`` не вказано, ми побачимо помилку:"
+msgstr "If ``kindDetails`` is not set, we will see an error:"
+
+msgid "Значення ``title`` та ``title_en`` мають збігатися зі значеннями довідника для вказаного ``kind``:"
+msgstr "The ``title`` and ``title_en`` values must match the dictionary values of the specified ``kind``:"
+
+msgid "``kindDetails`` обов'язкове також для кожного замовника в ``buyers``:"
+msgstr "``kindDetails`` is also required for every buyer in ``buyers``:"
+
+msgid "Успішне створення плану з ``kindDetails``:"
+msgstr "Successful plan creation with ``kindDetails``:"
+
+msgid "При зміні ``kind`` необхідно змінити і ``kindDetails``."
+msgstr "``kindDetails`` should be changed together with ``kind``."
+
 #~ msgid "Для державних бюджетів використовується класифікатор КПК. Він поділений на декілька довідників в залежності від року, наприклад `КПК-2025 <https://github.com/ProzorroUKR/standards/blob/master/classifiers/kpk_2025.json>`_."
 #~ msgstr "For `state` budgets KPK dictionaries are used. They are divided by year, e.g. `KPK-2025 <https://github.com/ProzorroUKR/standards/blob/master/classifiers/kpk_2025.json>`_."
 
