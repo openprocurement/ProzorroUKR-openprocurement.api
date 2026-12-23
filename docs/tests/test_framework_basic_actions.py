@@ -4,6 +4,13 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from openprocurement.api.constants import FrameworkType
+from openprocurement.api.procedure.errors import REQUIRED_MESSAGE
+from openprocurement.api.procedure.kind_details import get_kind_details_reference
+from openprocurement.api.tests.base import (
+    kind_details_errors,
+    kind_details_mismatch,
+    kind_details_required,
+)
 from openprocurement.api.utils import calculate_date, get_now
 from openprocurement.framework.core.tests.base import (
     BaseFrameworkCoreWebTest,
@@ -18,6 +25,7 @@ from tests.base.test import DumpsWebTestApp, MockWebTestMixin
 
 TARGET_DIR_QUESTIONS = "docs/source/frameworks/basic-actions/http/questions/"
 TARGET_DIR_TIME_OFFSET = "docs/source/frameworks/basic-actions/http/time-offset/"
+TARGET_DIR_KIND_DETAILS = "docs/source/frameworks/basic-actions/http/kind-details/"
 
 test_framework_dps_data = deepcopy(test_framework_dps_data)
 test_framework_dps_config = deepcopy(test_framework_dps_config)
@@ -166,3 +174,61 @@ class QuestionsFrameworkOpenResourceTest(BaseFrameworkCoreWebTest, MockWebTestMi
                 status=422,
             )
             self.assertEqual(response.json["errors"][0]["description"], "time_offset can't be decreased")
+
+
+class KindDetailsFrameworkResourceTest(BaseFrameworkCoreWebTest, MockWebTestMixin):
+    AppClass = DumpsWebTestApp
+    relative_to = os.path.dirname(__file__)
+    initial_data = test_framework_dps_data
+    initial_config = test_framework_dps_config
+    framework_type = FrameworkType.DYNAMIC_PURCHASING_SYSTEM
+    freezing_datetime = "2023-01-01T00:00:00+02:00"
+    docservice_url = DOCS_URL
+
+    def setUp(self):
+        self.setUpMock()
+        super().setUp()
+
+    def tearDown(self):
+        super().tearDown()
+        self.tearDownMock()
+
+    def test_docs(self):
+        # CS-22928: the docs conftest turns the kindDetails requirement off, the test turns it on
+        kind_details_required_patcher = kind_details_required()
+        kind_details_required_patcher.start()
+        self.addCleanup(kind_details_required_patcher.stop)
+
+        self.app.authorization = ("Basic", ("broker", ""))
+
+        data = deepcopy(self.initial_data)
+        data["qualificationPeriod"]["endDate"] = calculate_date(get_now(), timedelta(days=400)).isoformat()
+        data["procuringEntity"].pop("kindDetails", None)
+        kind = data["procuringEntity"]["kind"]
+        kind_details = get_kind_details_reference(kind)
+
+        with open(TARGET_DIR_KIND_DETAILS + "framework-post-kind-details-required.http", "w") as self.app.file_obj:
+            response = self.app.post_json(
+                "/frameworks?opt_pretty=1",
+                {"data": data, "config": self.initial_config},
+                status=422,
+            )
+            self.assertEqual(response.json["errors"], kind_details_errors({"kindDetails": [REQUIRED_MESSAGE]}))
+
+        data["procuringEntity"]["kindDetails"] = {"title": "Замовник", "title_en": kind_details["title_en"]}
+        with open(TARGET_DIR_KIND_DETAILS + "framework-post-kind-details-invalid.http", "w") as self.app.file_obj:
+            response = self.app.post_json(
+                "/frameworks?opt_pretty=1",
+                {"data": data, "config": self.initial_config},
+                status=422,
+            )
+            self.assertEqual(
+                response.json["errors"],
+                kind_details_errors({"kindDetails": kind_details_mismatch(kind, "title")}),
+            )
+
+        data["procuringEntity"]["kindDetails"] = kind_details
+        with open(TARGET_DIR_KIND_DETAILS + "framework-post-kind-details.http", "w") as self.app.file_obj:
+            response = self.app.post_json("/frameworks?opt_pretty=1", {"data": data, "config": self.initial_config})
+            self.assertEqual(response.status, "201 Created")
+            self.assertEqual(response.json["data"]["procuringEntity"]["kindDetails"], kind_details)

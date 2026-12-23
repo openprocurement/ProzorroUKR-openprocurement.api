@@ -2,6 +2,14 @@ import os
 from copy import deepcopy
 from datetime import timedelta
 
+from openprocurement.api.procedure.errors import REQUIRED_MESSAGE
+from openprocurement.api.procedure.kind_details import get_kind_details_reference
+from openprocurement.api.tests.base import (
+    kind_details_errors,
+    kind_details_mismatch,
+    kind_details_required,
+    with_kind_details,
+)
 from openprocurement.planning.api.tests.base import BasePlanWebTest
 from openprocurement.tender.open.tests.below_threshold.base import test_tender_below_config
 from tests.base.constants import DOCS_URL
@@ -379,3 +387,43 @@ class PlanResourceTest(BasePlanWebTest, MockWebTestMixin):
                 },
             )
         self.assertEqual(response.json["data"]["status"], "cancelled")
+
+    def test_plan_kind_details(self):
+        # CS-22928: the docs conftest turns the kindDetails requirement off, the test turns it on
+        kind_details_required_patcher = kind_details_required()
+        kind_details_required_patcher.start()
+        self.addCleanup(kind_details_required_patcher.stop)
+
+        self.app.authorization = ("Basic", ("broker", ""))
+
+        data = deepcopy(self.initial_data)
+        data.pop("status", None)  # test_docs sets the shared data status to draft
+        kind = data["procuringEntity"]["kind"]
+        kind_details = get_kind_details_reference(kind)
+
+        with open(TARGET_DIR + "plan-post-kind-details-required.http", "w") as self.app.file_obj:
+            response = self.app.post_json("/plans?opt_pretty=1", {"data": data}, status=422)
+            self.assertEqual(response.json["errors"], kind_details_errors({"kindDetails": [REQUIRED_MESSAGE]}))
+
+        data["procuringEntity"]["kindDetails"] = {"title": "Замовник", "title_en": kind_details["title_en"]}
+        with open(TARGET_DIR + "plan-post-kind-details-invalid.http", "w") as self.app.file_obj:
+            response = self.app.post_json("/plans?opt_pretty=1", {"data": data}, status=422)
+            self.assertEqual(
+                response.json["errors"],
+                kind_details_errors({"kindDetails": kind_details_mismatch(kind, "title")}),
+            )
+
+        data["procuringEntity"]["kindDetails"] = kind_details
+        with open(TARGET_DIR + "plan-post-buyers-kind-details-required.http", "w") as self.app.file_obj:
+            response = self.app.post_json("/plans?opt_pretty=1", {"data": data}, status=422)
+            self.assertEqual(
+                response.json["errors"],
+                kind_details_errors([{"kindDetails": [REQUIRED_MESSAGE]}], name="buyers"),
+            )
+
+        data = with_kind_details(data)
+        with open(TARGET_DIR + "plan-post-kind-details.http", "w") as self.app.file_obj:
+            response = self.app.post_json("/plans?opt_pretty=1", {"data": data})
+            self.assertEqual(response.status, "201 Created")
+            self.assertEqual(response.json["data"]["procuringEntity"]["kindDetails"], kind_details)
+            self.assertEqual(response.json["data"]["buyers"][0]["kindDetails"], kind_details)

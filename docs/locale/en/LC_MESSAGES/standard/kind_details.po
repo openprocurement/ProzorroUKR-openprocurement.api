@@ -64,3 +64,15 @@ msgstr "In a tender ``procuringEntity.kind`` and ``procuringEntity.kindDetails``
 msgid "Договори (``contracts``) успадковують ``kindDetails`` з тендера, угоди (``agreements``) - з рамкової угоди (``frameworks``). Якщо в джерелі є лише ``kind``, ``kindDetails`` не успадковується."
 msgstr "Contracts (``contracts``) inherit ``kindDetails`` from the tender, agreements (``agreements``) - from the framework (``frameworks``). If the source has only ``kind``, ``kindDetails`` is not inherited."
 
+msgid "Приклади"
+msgstr "Examples"
+
+msgid ":ref:`Тендери <kind-details>`"
+msgstr ":ref:`Tenders <kind-details>`"
+
+msgid ":ref:`Плани <plan-kind-details>`"
+msgstr ":ref:`Plans <plan-kind-details>`"
+
+msgid ":ref:`Рамкові угоди <framework-kind-details>`"
+msgstr ":ref:`Frameworks <framework-kind-details>`"
+
