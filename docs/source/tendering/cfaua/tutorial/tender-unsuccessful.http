@@ -2307,7 +2307,7 @@ Content-Type: application/json
     "owner": "broker",
     "awards": [
       {
-        "id": "8c67ec70f0ca4c44892a3c4547cf6850",
+        "id": "dc20c356a24f4c8cb5339451a822831e",
         "status": "active",
         "date": "2027-05-03T13:01:02.441000+03:00",
         "value": {
@@ -2370,7 +2370,7 @@ Content-Type: application/json
         }
       },
       {
-        "id": "2f7d1537d02f4c4086e3e02355e51751",
+        "id": "7adc356be7704e94b71ae815b2eb15ca",
         "status": "active",
         "date": "2027-05-03T13:01:02.441000+03:00",
         "value": {
@@ -2433,7 +2433,7 @@ Content-Type: application/json
         }
       },
       {
-        "id": "a2f181539eaa4de5bbb0cfbec6f1a78d",
+        "id": "f55913f1109b485087182c6719a23999",
         "status": "active",
         "date": "2027-05-03T13:01:02.441000+03:00",
         "value": {
@@ -2841,7 +2841,7 @@ Content-Type: application/json
     },
     "agreements": [
       {
-        "id": "45cc20cf3a864337ac9b73700b0f782a",
+        "id": "40719a60e00a4ced941bd9ee40654507",
         "agreementID": "UA-2027-03-25-000001-a-a1",
         "date": "2027-05-14T00:00:01+03:00",
         "items": [
@@ -2917,7 +2917,7 @@ Content-Type: application/json
         "status": "unsuccessful",
         "contracts": [
           {
-            "id": "1e8b5c6d2c214543ae0b57005960546e",
+            "id": "b69acf51b627446b97f444fd0672e73c",
             "status": "active",
             "suppliers": [
               {
@@ -2960,12 +2960,12 @@ Content-Type: application/json
                 }
               }
             ],
-            "awardID": "8c67ec70f0ca4c44892a3c4547cf6850",
+            "awardID": "dc20c356a24f4c8cb5339451a822831e",
             "bidID": "88804d9dcfbc40fdae321e208e332454",
             "date": "2027-05-14T00:00:01+03:00"
           },
           {
-            "id": "e0c58e287e0b4774af010259bf94d994",
+            "id": "2d42715d448f43a0be59a7d01fb6be53",
             "status": "active",
             "suppliers": [
               {
@@ -3008,12 +3008,12 @@ Content-Type: application/json
                 }
               }
             ],
-            "awardID": "2f7d1537d02f4c4086e3e02355e51751",
+            "awardID": "7adc356be7704e94b71ae815b2eb15ca",
             "bidID": "74d63213b7144730a4ef97a3c02a8294",
             "date": "2027-05-14T00:00:01+03:00"
           },
           {
-            "id": "1be170ae468e4d468b58c237406807d2",
+            "id": "0057e4f4059d434eb6c5b18a276a31b2",
             "status": "active",
             "suppliers": [
               {
@@ -3056,7 +3056,7 @@ Content-Type: application/json
                 }
               }
             ],
-            "awardID": "a2f181539eaa4de5bbb0cfbec6f1a78d",
+            "awardID": "f55913f1109b485087182c6719a23999",
             "bidID": "71dba40c7cbb4abbab45485411cb626f",
             "date": "2027-05-14T00:00:01+03:00"
           }

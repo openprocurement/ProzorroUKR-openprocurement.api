@@ -16,7 +16,7 @@ Content-Type: application/json
 {
   "data": {
     "buyerID": "11111111111111111111111111111111",
-    "awardID": "0914c5d6d6304e2381055e788d8d26cd",
+    "awardID": "14ec4ab0adbd42ee9618fbf4fb537283",
     "contractID": "UA-2027-01-01-000001-a-a1",
     "title": "lot title",
     "description": "lot description",

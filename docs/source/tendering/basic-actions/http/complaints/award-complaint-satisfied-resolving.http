@@ -1,4 +1,4 @@
-PATCH /api/2.5/tenders/edf727f6342f4783b000429a0d907d2a/awards/2b1388cd30294b51845bb4e0fc36305b?acc_token=deea966239094a429ba35703e4e3ead0 HTTP/1.0
+PATCH /api/2.5/tenders/edf727f6342f4783b000429a0d907d2a/awards/163b6dcb3bd54de299df16f798379363?acc_token=deea966239094a429ba35703e4e3ead0 HTTP/1.0
 Authorization: Bearer broker
 Content-Type: application/json
 Host: lb-api-sandbox.prozorro.gov.ua
@@ -12,11 +12,11 @@ Host: lb-api-sandbox.prozorro.gov.ua
 
 HTTP/1.0 200 OK
 Content-Type: application/json
-Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/edf727f6342f4783b000429a0d907d2a/awards/20c455cf107f4fa29b5b8e13aecf449e
+Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/edf727f6342f4783b000429a0d907d2a/awards/41118041c7d74c18b2ec6a4675e7e5b9
 
 {
   "data": {
-    "id": "2b1388cd30294b51845bb4e0fc36305b",
+    "id": "163b6dcb3bd54de299df16f798379363",
     "status": "cancelled",
     "date": "2027-02-07T00:00:04+02:00",
     "value": {
@@ -129,7 +129,7 @@ Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/edf727f6342f4783
             "title": "My objection",
             "description": "Test objection",
             "relatesTo": "award",
-            "relatedItem": "949fc27b31214287b05b9c03ec314eee",
+            "relatedItem": "caa0a1c56f0247bdb2a401a6e6156bdb",
             "classification": {
               "scheme": "violation_amcu",
               "id": "corruptionDescription",
@@ -201,7 +201,7 @@ Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/edf727f6342f4783
             "title": "My objection",
             "description": "Test objection",
             "relatesTo": "award",
-            "relatedItem": "949fc27b31214287b05b9c03ec314eee",
+            "relatedItem": "caa0a1c56f0247bdb2a401a6e6156bdb",
             "classification": {
               "scheme": "violation_amcu",
               "id": "corruptionDescription",
@@ -269,7 +269,7 @@ Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/edf727f6342f4783
             "title": "My objection",
             "description": "Test objection",
             "relatesTo": "award",
-            "relatedItem": "949fc27b31214287b05b9c03ec314eee",
+            "relatedItem": "caa0a1c56f0247bdb2a401a6e6156bdb",
             "classification": {
               "scheme": "violation_amcu",
               "id": "corruptionDescription",
@@ -339,7 +339,7 @@ Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/edf727f6342f4783
             "title": "My objection",
             "description": "Test objection",
             "relatesTo": "award",
-            "relatedItem": "949fc27b31214287b05b9c03ec314eee",
+            "relatedItem": "caa0a1c56f0247bdb2a401a6e6156bdb",
             "classification": {
               "scheme": "violation_amcu",
               "id": "corruptionDescription",
@@ -410,7 +410,7 @@ Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/edf727f6342f4783
             "title": "My objection",
             "description": "Test objection",
             "relatesTo": "award",
-            "relatedItem": "949fc27b31214287b05b9c03ec314eee",
+            "relatedItem": "caa0a1c56f0247bdb2a401a6e6156bdb",
             "classification": {
               "scheme": "violation_amcu",
               "id": "corruptionDescription",
@@ -556,7 +556,7 @@ Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/edf727f6342f4783
             "title": "My objection",
             "description": "Test objection",
             "relatesTo": "award",
-            "relatedItem": "949fc27b31214287b05b9c03ec314eee",
+            "relatedItem": "caa0a1c56f0247bdb2a401a6e6156bdb",
             "classification": {
               "scheme": "violation_amcu",
               "id": "corruptionDescription",

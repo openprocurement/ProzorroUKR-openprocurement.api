@@ -1,4 +1,4 @@
-GET /api/2.5/tenders/330fa259f07b4806a57c8f07c5c61fd0/agreements/b7c2b4a9e4304c3aa6e01e109bd8efa7/documents HTTP/1.0
+GET /api/2.5/tenders/330fa259f07b4806a57c8f07c5c61fd0/agreements/7647b7aeeaea48f6b7d2fbe324f6bdce/documents HTTP/1.0
 Authorization: Bearer broker
 Host: public-api-sandbox.prozorro.gov.ua
 

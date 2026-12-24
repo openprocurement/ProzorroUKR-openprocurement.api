@@ -10,7 +10,7 @@ Content-Type: application/json
   "data": {
     "id": "140c1549722f49e2a2ddabb3bf59a8e0",
     "status": "pending",
-    "awardID": "d91bd7cef7ea42e998e260e9490300ef",
+    "awardID": "94dd151a642d474cb3df39a871160406",
     "date": "2027-01-15T00:00:01+02:00",
     "contractID": "UA-2027-01-01-000002-a-a1",
     "title": "Комп’ютерне обладнання",

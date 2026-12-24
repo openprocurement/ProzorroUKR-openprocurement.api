@@ -1,4 +1,4 @@
-DELETE /api/2.5/tenders/8ff18e73f9d24e28bae351c332dee57e/awards/73ca434e4e92461a9d838eb6e2db4ea5/requirement_responses/c1132a9a259749389438ee9d02e7f466/evidences/16220ae274554a66b788c2217ba38a24?acc_token=dde29da394ac480dae715547653c0364 HTTP/1.0
+DELETE /api/2.5/tenders/8ff18e73f9d24e28bae351c332dee57e/awards/476101f8ac64464181fed36f4fe728ef/requirement_responses/c1132a9a259749389438ee9d02e7f466/evidences/16220ae274554a66b788c2217ba38a24?acc_token=dde29da394ac480dae715547653c0364 HTTP/1.0
 Authorization: Bearer broker
 Host: lb-api-sandbox.prozorro.gov.ua
 

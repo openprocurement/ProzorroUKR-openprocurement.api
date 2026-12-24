@@ -14,6 +14,7 @@ from openprocurement.api.context import get_request_now
 from openprocurement.api.procedure.context import get_agreement
 from openprocurement.api.utils import (
     get_agreement_by_id,
+    get_root_tender,
     get_tender_by_id,
     handle_data_exceptions,
     raise_operation_error,
@@ -256,7 +257,9 @@ class CFASelectionTenderDetailsMixin(TenderDetailsMixin):
             agreement_data.pop("documents", None)
             agreement_data.pop("agreementType", None)
             with handle_data_exceptions(get_request()):
-                tender_agreement = PatchAgreement.validate_data(agreement_data)
+                tender_agreement = PatchAgreement.validate_data(
+                    agreement_data, context={"root": get_root_tender(get_request())}
+                )
             tender["agreements"][0].update(tender_agreement)
             return tender["agreements"][0]
 

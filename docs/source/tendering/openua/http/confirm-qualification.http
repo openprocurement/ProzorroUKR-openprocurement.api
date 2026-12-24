@@ -1,4 +1,4 @@
-PATCH /api/2.5/tenders/9de74bec10a74b75b6f78f2e0e736a44/awards/f086406acbc84cee8109192f2e48b298?acc_token=0a7070152a044608bc2bafe9dd5c9c6d HTTP/1.0
+PATCH /api/2.5/tenders/9de74bec10a74b75b6f78f2e0e736a44/awards/2a76d7d02bbb477ab908b1af31b06b16?acc_token=0a7070152a044608bc2bafe9dd5c9c6d HTTP/1.0
 Authorization: Bearer broker
 Content-Type: application/json
 Host: lb-api-sandbox.prozorro.gov.ua
@@ -19,14 +19,14 @@ Content-Type: application/json
   "data": {
     "milestones": [
       {
-        "id": "4e29e488f10e4d6aada56adcf8ba5e31",
+        "id": "e46eb047247d4b24a066f10a3f080fc5",
         "code": "alp",
         "dueDate": "2027-01-26T00:00:00+02:00",
         "description": "найбільш економічно вигідна пропозиція є меншою на 40 або більше відсотків від середньоарифметичного значення ціни/приведеної ціни тендерних пропозицій інших учасників / найбільш економічно вигідна пропозиція є меншою на 30 або більше відсотків від наступної ціни/приведеної ціни тендерної пропозиції за результатами проведеного електронного аукціону",
         "date": "2027-01-24T00:00:02+02:00"
       }
     ],
-    "id": "f086406acbc84cee8109192f2e48b298",
+    "id": "2a76d7d02bbb477ab908b1af31b06b16",
     "status": "active",
     "date": "2027-01-26T00:00:01+02:00",
     "value": {

@@ -12,7 +12,7 @@ Host: lb-api-sandbox.prozorro.gov.ua
 
 HTTP/1.0 200 OK
 Content-Type: application/json
-Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/276e969914354bd68940c6cdcf3b8c8e/awards/5a44896f03714961b5647eb966eab355
+Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/276e969914354bd68940c6cdcf3b8c8e/awards/b696eec9ec0e460080fdd16fd5f7d52d
 
 {
   "data": {
@@ -52,7 +52,7 @@ Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/276e969914354bd6
     },
     "awards": [
       {
-        "id": "5a44896f03714961b5647eb966eab355",
+        "id": "b696eec9ec0e460080fdd16fd5f7d52d",
         "status": "pending",
         "date": "2027-02-01T00:00:01+02:00",
         "value": {
