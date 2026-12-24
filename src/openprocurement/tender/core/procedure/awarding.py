@@ -7,7 +7,7 @@ from barbecue import calculate_coeficient
 from openprocurement.api.constants import CRITERION_LIFE_CYCLE_COST_IDS, ProcurementMethodType
 from openprocurement.api.context import get_request_now
 from openprocurement.api.procedure.context import get_tender
-from openprocurement.api.utils import context_unpack
+from openprocurement.api.utils import context_unpack, get_root_tender, handle_data_exceptions
 from openprocurement.tender.core.constants import ALP_MILESTONE_REASONS
 from openprocurement.tender.core.procedure.context import (
     get_bids_before_auction_results_context,
@@ -504,7 +504,10 @@ class TenderStateAwardingMixin:
         if "awards" not in tender:
             tender["awards"] = []
 
-        tender["awards"].append(self.award_class.validate_data(award_data))
+        with handle_data_exceptions(get_request()):
+            tender["awards"].append(
+                self.award_class.validate_data(award_data, context={"root": get_root_tender(get_request())})
+            )
 
     @classmethod
     def set_weighted_value(cls, weighted_value, value_container, value_amount):

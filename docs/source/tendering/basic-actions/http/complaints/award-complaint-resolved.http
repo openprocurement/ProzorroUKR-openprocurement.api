@@ -1,4 +1,4 @@
-PATCH /api/2.5/tenders/edf727f6342f4783b000429a0d907d2a/awards/2b1388cd30294b51845bb4e0fc36305b/complaints/aa0280db5ad3442a8860d0986efd392a?acc_token=deea966239094a429ba35703e4e3ead0 HTTP/1.0
+PATCH /api/2.5/tenders/edf727f6342f4783b000429a0d907d2a/awards/163b6dcb3bd54de299df16f798379363/complaints/aa0280db5ad3442a8860d0986efd392a?acc_token=deea966239094a429ba35703e4e3ead0 HTTP/1.0
 Authorization: Bearer broker
 Content-Type: application/json
 Host: lb-api-sandbox.prozorro.gov.ua
@@ -81,7 +81,7 @@ Content-Type: application/json
         "title": "My objection",
         "description": "Test objection",
         "relatesTo": "award",
-        "relatedItem": "949fc27b31214287b05b9c03ec314eee",
+        "relatedItem": "caa0a1c56f0247bdb2a401a6e6156bdb",
         "classification": {
           "scheme": "violation_amcu",
           "id": "corruptionDescription",

@@ -2,7 +2,7 @@ from copy import deepcopy
 from logging import getLogger
 
 from openprocurement.api.context import get_request_now
-from openprocurement.api.utils import context_unpack
+from openprocurement.api.utils import context_unpack, get_root_tender, handle_data_exceptions
 from openprocurement.tender.cfaua.constants import CFA_UA_CLARIFICATIONS_UNTIL_PERIOD
 from openprocurement.tender.cfaua.procedure.awarding import (
     CFAUATenderStateAwardingMixin,
@@ -112,4 +112,7 @@ class CFAUATenderState(CFAUATenderStateAwardingMixin, TenderState):
                     "status": "pending",
                     "milestones": tender.get("milestones", []),
                 }
-                tender["agreements"].append(CFAAgreement.validate_data(data))
+                with handle_data_exceptions(get_request()):
+                    tender["agreements"].append(
+                        CFAAgreement.validate_data(data, context={"root": get_root_tender(get_request())})
+                    )

@@ -1,4 +1,4 @@
-PATCH /api/2.5/tenders/9410ee0aa05a4a44b461a4d1cd369281/awards/0914c5d6d6304e2381055e788d8d26cd?acc_token=bd006f8c77844ff9802615a6af9f8bc7 HTTP/1.0
+PATCH /api/2.5/tenders/9410ee0aa05a4a44b461a4d1cd369281/awards/14ec4ab0adbd42ee9618fbf4fb537283?acc_token=bd006f8c77844ff9802615a6af9f8bc7 HTTP/1.0
 Authorization: Bearer broker
 Content-Type: application/json
 Host: lb-api-sandbox.prozorro.gov.ua
@@ -12,11 +12,11 @@ Host: lb-api-sandbox.prozorro.gov.ua
 
 HTTP/1.0 200 OK
 Content-Type: application/json
-Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/9410ee0aa05a4a44b461a4d1cd369281/awards/d4a70a5c4b2d435bab6e4e2f13e6ffef
+Location: http://lb-api-sandbox.prozorro.gov.ua/api/2.5/tenders/9410ee0aa05a4a44b461a4d1cd369281/awards/4d7805a91be649a8bd8f3776294fd0fd
 
 {
   "data": {
-    "id": "0914c5d6d6304e2381055e788d8d26cd",
+    "id": "14ec4ab0adbd42ee9618fbf4fb537283",
     "status": "cancelled",
     "date": "2027-01-20T00:00:02+02:00",
     "value": {

@@ -1,4 +1,4 @@
-PATCH /api/2.5/tenders/330fa259f07b4806a57c8f07c5c61fd0/agreements/b7c2b4a9e4304c3aa6e01e109bd8efa7/contracts/dde88a07d6ed404aab744ed1990fb60b?acc_token=2a6de43658e2421ebba95a5081d6b8e7 HTTP/1.0
+PATCH /api/2.5/tenders/330fa259f07b4806a57c8f07c5c61fd0/agreements/7647b7aeeaea48f6b7d2fbe324f6bdce/contracts/103aec6b17d1473fb8312dcc3d0db5a9?acc_token=2a6de43658e2421ebba95a5081d6b8e7 HTTP/1.0
 Authorization: Bearer broker
 Content-Type: application/json
 Host: lb-api-sandbox.prozorro.gov.ua
@@ -32,7 +32,7 @@ Content-Type: application/json
 
 {
   "data": {
-    "id": "dde88a07d6ed404aab744ed1990fb60b",
+    "id": "103aec6b17d1473fb8312dcc3d0db5a9",
     "status": "active",
     "suppliers": [
       {
@@ -76,7 +76,7 @@ Content-Type: application/json
         }
       }
     ],
-    "awardID": "2494e5ad9b424a3094bfd9d57ae7cbef",
+    "awardID": "8b0ee425188c426bbde856f13b1bdb15",
     "bidID": "06bbd4da25d045e589be3ff4a01112c2",
     "date": "2027-03-08T00:00:01+02:00"
   }

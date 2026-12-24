@@ -7,7 +7,7 @@ Content-Type: application/json
 
 {
   "data": {
-    "awardID": "4d397a18aced4120a426a0f80db4747a",
+    "awardID": "17d20e610aa7420e8692e787225c91b6",
     "contractID": "UA-2027-01-01-000001-a-a1",
     "title": "lot title",
     "description": "lot description",

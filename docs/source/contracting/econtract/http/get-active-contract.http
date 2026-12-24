@@ -8,7 +8,7 @@ Content-Type: application/json
 
 {
   "data": {
-    "awardID": "c4ac5b96bbdb4cd194e15e427f2d608f",
+    "awardID": "b4eb3bb3a673414bb72fb36b00a4f678",
     "contractID": "UA-2027-01-01-000002-a-a3",
     "title": "Комп’ютерне обладнання",
     "period": {

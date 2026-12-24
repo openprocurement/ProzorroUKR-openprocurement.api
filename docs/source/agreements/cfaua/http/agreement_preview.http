@@ -1,4 +1,4 @@
-GET /api/2.5/agreements/04bc8dbdefbe427d915a75a15e7d5879/preview?acc_token=9870067ea6e64d14adf4016d24d15f0c HTTP/1.0
+GET /api/2.5/agreements/c36709027ef04b3ba4283a49a037e991/preview?acc_token=9870067ea6e64d14adf4016d24d15f0c HTTP/1.0
 Authorization: Bearer broker
 Host: public-api-sandbox.prozorro.gov.ua
 
@@ -41,7 +41,7 @@ Content-Type: application/json
     },
     "contracts": [
       {
-        "id": "3901314768a64b06926498983f1c40a0",
+        "id": "a158b3526216475f8ad1c78f3878e497",
         "status": "active",
         "suppliers": [
           {
@@ -78,12 +78,12 @@ Content-Type: application/json
             }
           }
         ],
-        "awardID": "4ec0495f875d475cafde7d55d8ebc745",
+        "awardID": "798e9dba85e74e2ab225c30a6deb0148",
         "bidID": "960b30c846e448d788aff957e85ed3da",
         "date": "2027-02-19T00:00:01+02:00"
       },
       {
-        "id": "be4912f78b8848d29fe764c1faabaee6",
+        "id": "2d10ec6eb0c149209df9b0e06f99f444",
         "status": "active",
         "suppliers": [
           {
@@ -120,12 +120,12 @@ Content-Type: application/json
             }
           }
         ],
-        "awardID": "5de344cb33004b0a95fcb80f89cd1f1e",
+        "awardID": "33b3b9487c4a4354ac1eae5db3f748c9",
         "bidID": "9820efd33efd48f9a5ce6d08f57dd4c6",
         "date": "2027-02-19T00:00:01+02:00"
       },
       {
-        "id": "0ec79a8ae15a4b8ba9a35c4983861bad",
+        "id": "f6a28a0aebc44b79ac08e362d6abbe4e",
         "status": "active",
         "suppliers": [
           {
@@ -162,7 +162,7 @@ Content-Type: application/json
             }
           }
         ],
-        "awardID": "18cb406bf0114b0992f3894f59cb16e5",
+        "awardID": "e08e8760fcf041c1b6515f8049c266cd",
         "bidID": "0118c596b1cf4240bc52911708c33506",
         "date": "2027-02-19T00:00:01+02:00"
       }
@@ -264,7 +264,7 @@ Content-Type: application/json
         "documentOf": "change"
       }
     ],
-    "id": "04bc8dbdefbe427d915a75a15e7d5879"
+    "id": "c36709027ef04b3ba4283a49a037e991"
   }
 }
 
